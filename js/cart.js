@@ -18,11 +18,57 @@ function ttGetProducts() {
   return products;
 }
 
-function ttFormatPrice(price, currency) {
-  const symbols = { USD: 'US$', CLP: 'CLP$', BRL: 'R$' };
-  const symbol = symbols[currency] || currency + ' ';
-  const value = currency === 'CLP' ? Math.round(price).toLocaleString('en-US') : price.toFixed(2);
-  return `${symbol}${value}`;
+// ---------- currency (USD by default, CLP, BRL) ----------
+const TT_CURRENCY_KEY = 'tt_currency';
+const TT_CURRENCIES = {
+  USD: { symbol: 'US$', locale: 'en-US', decimals: 2 },
+  CLP: { symbol: 'CLP$', locale: 'es-CL', decimals: 0 },
+  BRL: { symbol: 'R$', locale: 'pt-BR', decimals: 2 }
+};
+// Only used when a piece has no fixed CLP/BRL price (approx. rates, Dec 2026)
+const TT_RATES = { USD: 1, CLP: 1025, BRL: 5.76 };
+
+let ttCurrency = 'USD';
+try {
+  const saved = localStorage.getItem(TT_CURRENCY_KEY);
+  if (TT_CURRENCIES[saved]) ttCurrency = saved;
+} catch (e) { /* storage unavailable */ }
+
+// price of a piece in the selected currency
+function ttPrice(p) {
+  const base = p.currency || 'USD';
+  if (base === ttCurrency) return p.price;
+  const fixed = p['price' + ttCurrency];
+  if (fixed > 0) return fixed;
+  const value = p.price / TT_RATES[base] * TT_RATES[ttCurrency];
+  return ttCurrency === 'CLP' ? Math.round(value) : Math.round(value * 100) / 100;
+}
+
+function ttFormatPrice(price, currency = ttCurrency) {
+  const c = TT_CURRENCIES[currency];
+  return c.symbol + price.toLocaleString(c.locale, {
+    minimumFractionDigits: c.decimals,
+    maximumFractionDigits: c.decimals
+  });
+}
+
+function ttInitCurrency() {
+  const box = document.getElementById('selector-moneda');
+  if (!box) return;
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'Currency');
+  box.innerHTML = '<span class="currency-label">Currency</span><div class="currency-options">' +
+    Object.keys(TT_CURRENCIES).map(code =>
+      `<button type="button" data-currency="${code}" aria-pressed="${code === ttCurrency}">${code}</button>`
+    ).join('') + '</div>';
+  box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    ttCurrency = btn.dataset.currency;
+    try { localStorage.setItem(TT_CURRENCY_KEY, ttCurrency); } catch (e) {}
+    box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    const active = document.querySelector('.shop-filter.active');
+    ttRenderShopGrid(active ? active.dataset.filter : 'all');
+    ttRenderCartDrawer();
+  }));
 }
 
 // ---------- cart storage ----------
@@ -65,7 +111,7 @@ function ttCartLines() {
   }).filter(Boolean);
 }
 function ttCartTotal() {
-  return ttCartLines().reduce((sum, line) => sum + line.price * line.qty, 0);
+  return ttCartLines().reduce((sum, line) => sum + ttPrice(line) * line.qty, 0);
 }
 
 // ---------- header cart count ----------
@@ -107,15 +153,14 @@ function ttRenderCartDrawer() {
           <button class="cart-line-remove" onclick="ttRemoveFromCart('${line.id}')">Remove</button>
         </div>
       </div>
-      <div class="cart-line-price">${ttFormatPrice(line.price * line.qty, line.currency)}</div>
+      <div class="cart-line-price">${ttFormatPrice(ttPrice(line) * line.qty)}</div>
     </div>
   `).join('');
   if (footer) {
-    const currency = lines[0].currency;
     footer.innerHTML = `
       <div class="cart-total-row">
         <span>Subtotal</span>
-        <strong>${ttFormatPrice(ttCartTotal(), currency)}</strong>
+        <strong>${ttFormatPrice(ttCartTotal())}</strong>
       </div>
       <a href="checkout.html" class="btn btn-primary btn-block btn-lg">Go to checkout</a>
     `;
@@ -139,9 +184,8 @@ function ttRenderShopGrid(filter = 'all') {
       <div class="product-body">
         <p class="tag">${TT_CATEGORY_LABELS[p.category] || p.category}</p>
         <h3 onclick="ttOpenProduct('${p.id}')">${p.name}</h3>
-        <p class="lede" style="font-size:0.92rem;max-width:none;">${p.description}</p>
         <div class="product-foot">
-          <span class="product-price">${ttFormatPrice(p.price, p.currency)}</span>
+          <span class="product-price">${ttFormatPrice(ttPrice(p))}</span>
           <button class="btn btn-ink" ${p.stock <= 0 ? 'disabled' : ''} onclick="ttAddToCart('${p.id}')">
             ${p.stock <= 0 ? 'Sold out' : 'Add to cart'}
           </button>
@@ -178,8 +222,8 @@ function ttOpenProduct(id) {
     <div class="product-modal-details">
       <p class="tag">${TT_CATEGORY_LABELS[product.category] || product.category}</p>
       <h3>${product.name}</h3>
-      <span class="product-price">${ttFormatPrice(product.price, product.currency)}</span>
-      <p class="lede" style="max-width:none;">${product.description}</p>
+      <span class="product-price">${ttFormatPrice(ttPrice(product))}</span>
+      <p class="lede" style="max-width:none;white-space:pre-line;">${product.description}</p>
       <div class="product-foot">
         <button class="btn btn-ink btn-lg" ${product.stock <= 0 ? 'disabled' : ''} onclick="ttAddToCart('${product.id}')">
           ${product.stock <= 0 ? 'Sold out' : 'Add to cart'}
@@ -234,17 +278,16 @@ function ttRenderCheckout() {
   body.innerHTML = lines.map(line => `
     <div class="checkout-line">
       <span>${line.qty} × ${line.name}</span>
-      <span>${ttFormatPrice(line.price * line.qty, line.currency)}</span>
+      <span>${ttFormatPrice(ttPrice(line) * line.qty)}</span>
     </div>
   `).join('');
 
-  const currency = lines[0].currency;
-  if (totalEl) totalEl.textContent = ttFormatPrice(ttCartTotal(), currency);
+  if (totalEl) totalEl.textContent = ttFormatPrice(ttCartTotal());
 
   if (waBtn) {
     let msg = `Hi Tanta Tinta! I'd like to order:\n`;
-    lines.forEach(l => { msg += `\n• ${l.qty} × ${l.name} — ${ttFormatPrice(l.price * l.qty, l.currency)}`; });
-    msg += `\n\nTotal: ${ttFormatPrice(ttCartTotal(), currency)}`;
+    lines.forEach(l => { msg += `\n• ${l.qty} × ${l.name} — ${ttFormatPrice(ttPrice(l) * l.qty)}`; });
+    msg += `\n\nTotal: ${ttFormatPrice(ttCartTotal())}`;
     msg += `\n\nCould you send me payment details (Chile or Brazil)?`;
     waBtn.href = `https://wa.me/${TT_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   }
@@ -276,13 +319,20 @@ function ttInitAdmin() {
       category: f.category.value,
       name: f.name.value.trim(),
       price: parseFloat(f.price.value) || 0,
-      currency: f.currency.value,
+      currency: 'USD',
+      priceCLP: parseFloat(f.priceCLP.value) || 0,
+      priceBRL: parseFloat(f.priceBRL.value) || 0,
       stock: parseInt(f.stock.value, 10) || 0,
       image: f.image.value.trim() || 'images/shop/placeholder.jpg',
       description: f.description.value.trim()
     };
     const existingIndex = products.findIndex(p => p.id === id);
-    if (existingIndex > -1) products[existingIndex] = newProduct;
+    if (existingIndex > -1) {
+      const old = products[existingIndex];
+      // keep the photo gallery when editing
+      if (old.images) newProduct.images = [newProduct.image, ...old.images.slice(1)];
+      products[existingIndex] = newProduct;
+    }
     else products.push(newProduct);
     localStorage.setItem(TT_OVERRIDE_KEY, JSON.stringify(products));
     f.reset();
@@ -292,7 +342,7 @@ function ttInitAdmin() {
 
   document.getElementById('admin-export').addEventListener('click', () => {
     const products = ttGetProducts();
-    const fileContent = `// Exported from the admin panel — paste this whole file over js/products.js\n\nconst TT_PRODUCTS = ${JSON.stringify(products, null, 2)};\n\nconst TT_CATEGORY_LABELS = {\n  silkscreen: "Silkscreen artwork",\n  prints: "Prints",\n  jewels: "Jewels"\n, scarfs: "Accessories"\n};\n`;
+    const fileContent = `// Exported from the admin panel — paste this whole file over js/products.js\n\nconst TT_PRODUCTS = ${JSON.stringify(products, null, 2)};\n\nconst TT_CATEGORY_LABELS = ${JSON.stringify(TT_CATEGORY_LABELS, null, 2)};\n`;
     const blob = new Blob([fileContent], { type: 'text/javascript' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -320,24 +370,27 @@ function ttRenderAdminList() {
       <div>
         <strong>${p.name}</strong>
         <span class="tag">${p.category}</span>
-        <span>${ttFormatPrice(p.price, p.currency)}</span>
+        <span>${ttFormatPrice(ttPrice(p))}</span>
         <span>Stock: ${p.stock}</span>
       </div>
       <div class="admin-row-actions">
-        <button type="button" onclick='ttEditAdminProduct(${JSON.stringify(p)})'>Edit</button>
+        <button type="button" onclick="ttEditAdminProduct('${p.id}')">Edit</button>
         <button type="button" onclick="ttDeleteAdminProduct('${p.id}')">Delete</button>
       </div>
     </div>
   `).join('');
 }
 
-function ttEditAdminProduct(p) {
+function ttEditAdminProduct(id) {
+  const p = ttGetProducts().find(x => x.id === id);
+  if (!p) return;
   const f = document.getElementById('admin-add-form');
   f.id.value = p.id;
   f.category.value = p.category;
   f.name.value = p.name;
   f.price.value = p.price;
-  f.currency.value = p.currency;
+  f.priceCLP.value = p.priceCLP || '';
+  f.priceBRL.value = p.priceBRL || '';
   f.stock.value = p.stock;
   f.image.value = p.image;
   f.description.value = p.description;
@@ -354,6 +407,7 @@ function ttDeleteAdminProduct(id) {
 
 // ---------- init on load ----------
 document.addEventListener('DOMContentLoaded', () => {
+  ttInitCurrency();
   ttRenderCartCount();
   ttRenderCartDrawer();
   ttRenderShopGrid();

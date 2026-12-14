@@ -98,16 +98,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </select>
           </div>
           <div>
-            <label for="a-price">Price</label>
+            <label for="a-price">Price USD</label>
             <input id="a-price" name="price" type="number" step="0.01" required>
           </div>
           <div>
-            <label for="a-currency">Currency</label>
-            <select id="a-currency" name="currency">
-              <option value="USD">USD</option>
-              <option value="CLP">CLP</option>
-              <option value="BRL">BRL</option>
-            </select>
+            <label for="a-price-clp">Price CLP</label>
+            <input id="a-price-clp" name="priceCLP" type="number" step="1" required>
+          </div>
+          <div>
+            <label for="a-price-brl">Price BRL</label>
+            <input id="a-price-brl" name="priceBRL" type="number" step="0.01" required>
           </div>
           <div>
             <label for="a-stock">Quantity available</label>
@@ -132,12 +132,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
 
+      <div class="shop-toolbar">
       <div class="shop-filters">
         <button class="shop-filter active" data-filter="all">All</button>
         <button class="shop-filter" data-filter="silkscreen">Silkscreen artwork</button>
         <button class="shop-filter" data-filter="prints">Prints</button>
         <button class="shop-filter" data-filter="jewels">Jewels</button>
         <button class="shop-filter" data-filter="accessories">Accessories</button>
+      </div>
+        <div id="selector-moneda" class="currency-switch"></div>
       </div>
 
       <div id="shop-grid" class="product-grid"></div>
