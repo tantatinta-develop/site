@@ -7,7 +7,7 @@ const TT_PRODUCTS = [
     "currency": "USD",
     "stock": 5,
     "images": ["images/shop/scarf-01-a.jpg","images/shop/scarf-01-b.jpg"],
-    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
+    "description": "Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
   },
       {
     "id": "scarf-02",
@@ -17,7 +17,7 @@ const TT_PRODUCTS = [
     "currency": "USD",
     "stock": 5,
     "images": ["images/shop/scarf-02-a.jpg","images/shop/scarf-02-b.jpg"],
-    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
+    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n70x65 cms."
   },
       {
     "id": "scarf-03",
@@ -27,7 +27,7 @@ const TT_PRODUCTS = [
     "currency": "USD",
     "stock": 5,
     "images": ["images/shop/scarf-03-a.jpg","images/shop/scarf-03-.jpg","images/shop/scarf-03-c.jpg"],
-    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
+    "description": "One piece, endless possibilities..\n70x65 cms."
   },
   {
     "id": "silk-01",
