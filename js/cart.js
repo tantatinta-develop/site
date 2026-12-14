@@ -292,7 +292,7 @@ function ttInitAdmin() {
 
   document.getElementById('admin-export').addEventListener('click', () => {
     const products = ttGetProducts();
-    const fileContent = `// Exported from the admin panel — paste this whole file over js/products.js\n\nconst TT_PRODUCTS = ${JSON.stringify(products, null, 2)};\n\nconst TT_CATEGORY_LABELS = {\n  silkscreen: "Silkscreen artwork",\n  prints: "Prints",\n  jewels: "Jewels"\n};\n`;
+    const fileContent = `// Exported from the admin panel — paste this whole file over js/products.js\n\nconst TT_PRODUCTS = ${JSON.stringify(products, null, 2)};\n\nconst TT_CATEGORY_LABELS = {\n  silkscreen: "Silkscreen artwork",\n  prints: "Prints",\n  jewels: "Jewels"\n, scarfs: "Accessories"\n};\n`;
     const blob = new Blob([fileContent], { type: 'text/javascript' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

@@ -1,4 +1,34 @@
 const TT_PRODUCTS = [
+      {
+    "id": "scarf-01",
+    "category": "accessories",
+    "name": "Red Scarf",
+    "price": 12,
+    "currency": "USD",
+    "stock": 5,
+    "image": ["images/shop/scarf-01-a.jpg","images/shop/scarf-01-b.jpg"],
+    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
+  },
+      {
+    "id": "scarf-02",
+    "category": "accessories",
+    "name": "White flower Scarf",
+    "price": 12,
+    "currency": "USD",
+    "stock": 5,
+    "image": ["images/shop/scarf-02-a.jpg","images/shop/scarf-02-b.jpg"],
+    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
+  },
+      {
+    "id": "scarf-01",
+    "category": "accessories",
+    "name": "Red Scarf",
+    "price": 12,
+    "currency": "USD",
+    "stock": 5,
+    "image": ["images/shop/scarf-03-a.jpg","images/shop/scarf-03-.jpg","images/shop/scarf-03-c.jpg"],
+    "description": "A versatile silky-feel scarf that can be styled in countless ways.\n Wear it as a headscarf, neck scarf, belt, or tie it to your bag for a playful touch.\nOne piece, endless possibilities..\n70x65 cms."
+  },
   {
     "id": "silk-01",
     "category": "silkscreen",
@@ -104,5 +134,6 @@ const TT_PRODUCTS = [
 const TT_CATEGORY_LABELS = {
   silkscreen: "Silkscreen artwork",
   prints: "Prints",
-  jewels: "Jewels"
+  jewels: "Jewels",
+  accessories: "Accessories"
 };
